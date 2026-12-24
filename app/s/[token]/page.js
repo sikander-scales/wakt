@@ -37,15 +37,20 @@ export default async function SharedSchedule({ params }) {
   }
 
   const n = data.items.length;
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const shared = data.created_at ? shortDate(String(data.created_at).slice(0, 10)) : '';
   return (
     <div className="page">
       <div className="share-head">
         <div className="avatar">{(data.owner || '?').trim().charAt(0).toUpperCase()}</div>
         <div>
           <h1 style={{ marginBottom: 2 }}>{data.owner}&rsquo;s schedule</h1>
-          <p className="dim">{n} {n === 1 ? 'item' : 'items'}</p>
+          <p className="dim">{n} {n === 1 ? 'item' : 'items'}{shared ? `, copied on ${shared}` : ''}</p>
         </div>
       </div>
+      <p className="fine" style={{ marginBottom: 18 }}>
+        This is a copy taken when the link was created. It does not change when {data.owner} edits their own schedule.
+      </p>
 
       {data.items.map((i) => (
         <div className={`s-item ${i.level}`} key={i.id}>
@@ -55,6 +60,7 @@ export default async function SharedSchedule({ params }) {
             {i.note && <div className="dim">{i.note}</div>}
             <span className="chip">{LEVELS[i.level] || 'Bell'}</span>
             <span className="chip">{i.kind === 'daily' ? 'Every day' : shortDate(i.date)}</span>
+            {i.kind === 'date' && i.date < todayKey && <span className="chip">Date passed</span>}
           </div>
         </div>
       ))}
